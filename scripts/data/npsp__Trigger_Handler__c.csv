@@ -1,0 +1,2 @@
+_,Name,npsp__Class__c,npsp__Object__c,npsp__Trigger_Action__c,npsp__Active__c,npsp__Asynchronous__c,npsp__Load_Order__c,npsp__User_Managed__c
+[npsp__Trigger_Handler__c],GiftAidClaim_TDTM,GiftAidClaim_TDTM,GiftAidClaim__c,AfterInsert;AfterUpdate,TRUE,FALSE,1,TRUE

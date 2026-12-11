@@ -29,8 +29,8 @@ The initial release targets a single, deliberately simple implementation:
 - **NPSP** data model — donations tracked on **Opportunity** (not Payments);
 - Compatible with **Recurring Donations**;
 - **Person Accounts are not supported**;
-- Declarations are stored on a custom **Gift Aid Declaration** object (child of Contact);
-- Claims are produced by a report exported as CSV — submission to HMRC is done through your own Gateway.
+- Declarations are stored as **Gift Aid Coverage Periods** (child of Contact); a donation is claimable when its Close Date falls in an active Coverage Period;
+- Claims are grouped in **Gift Aid Claim** records and exported as CSV — submission to HMRC is done through your own Gateway.
 
 See [The one-size-fits-all problem](https://github.com/SFDO-Community-Sprints/gift-aid/wiki#the-one-size-fits-all-problem) on the wiki for why, and the [Roadmap](https://github.com/SFDO-Community-Sprints/gift-aid/wiki#roadmap) for the plan towards NPC / Payments / Person Accounts support.
 
@@ -50,11 +50,21 @@ Current beta: `04tfj000000XLDlAAO`
 
 ## Post-Installation Steps
 
-1. Grant your users access to the Gift Aid Declaration object and the Gift Aid fields on Contact and Opportunity. *(A packaged permission set is not yet included — see [Issues](https://github.com/SFDO-Community-Sprints/gift-aid/issues).)*
-2. Add the Gift Aid fields to your Contact page layouts / dynamic forms (recommended in a dedicated Gift Aid section).
-3. Add the **Gift Aid Declarations** related list to the Contact layout.
-4. Add the Gift Aid fields to your Opportunity page layouts.
-5. Build the Gift Aid reports you need from the **Opportunities with Gift Aid Contact** report type.
+1. Assign the **Gift Aid Management** permission set to users who manage declarations and claims. (The **Gift Aid Package Access** permission set is being consolidated into it, see [#36](https://github.com/SFDO-Community-Sprints/gift-aid/issues/36).)
+2. Register the package's NPSP trigger handler. An unlocked package cannot create records on install, so this is a manual step. First check **Setup → NPSP Settings → System Tools → Trigger Handlers** for a `GiftAidClaim_TDTM` row. If it is missing, do one of:
+   - run [`scripts/apex/registerTriggerHandlers.apex`](scripts/apex/registerTriggerHandlers.apex) from Execute Anonymous (safe to re-run; it updates an existing row instead of duplicating it);
+   - import [`scripts/data/npsp__Trigger_Handler__c.csv`](scripts/data/npsp__Trigger_Handler__c.csv) with Salesforce Inspector (insert);
+   - add the row by hand: class `GiftAidClaim_TDTM`, object `GiftAidClaim__c`, After Insert and After Update, Active and User Managed ticked, **Asynchronous unticked**.
+
+   Without this record, **Auto Link Donations** does nothing. The **Link Donations** quick action works either way.
+3. Add the **Contact Gift Aid Summary** component (`giftAidCard`) to the Contact record page, or use the packaged **Contact_Record_Page**. The card reads the field set **Gift Aid Section Fields**; edit the field set to change what it shows.
+4. Add the **Gift Aid Coverage Periods** related list to the Contact page.
+5. Add the Gift Aid fields to the Opportunity page (Gift Aid Declared, Is Gift Aid Eligible, Gift Aid Coverage Period, Gift Aid Claim, Gift Aid Claimed Amount), or use the packaged **Opportunity_Record_Page**.
+6. Add the **Gift Aid Claims** tab to your app.
+7. Review the entry conditions of the flow **Opportunity_BeforeSave_Gift_Aid_Eligibilty** (donation Record Type, Payment Method) and the **Gift Aid Status** formula on Contact, and adjust them to your organisation's rules.
+8. Review the Custom Metadata record **GACP_Custom_Settings.Start_Date** (Tax Years or Rolling 4 Years).
+9. Build the reports you need from the two packaged report types: **Opportunities with Gift Aid Contact** and **GA Claims with Gifts**.
+10. (Optional) Publish the **Gift Aid Declaration Form** on an Experience Cloud site, see [Optional: Public Declaration Form](#optional-public-declaration-form) below.
 
 Detailed configuration and the full list of components are on the [wiki](https://github.com/SFDO-Community-Sprints/gift-aid/wiki#dependencies-list-of-components).
 
