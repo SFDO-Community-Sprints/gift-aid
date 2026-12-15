@@ -50,7 +50,7 @@ Current beta: `04tfj000000XLDlAAO`
 
 ## Post-Installation Steps
 
-1. Assign the **Gift Aid Management** permission set to users who manage declarations and claims. (The **Gift Aid Package Access** permission set is being consolidated into it, see [#36](https://github.com/SFDO-Community-Sprints/gift-aid/issues/36).)
+1. Assign the **Gift Aid Management** permission set to users who manage declarations and claims. It gives access to the Gift Aid objects and fields, the Gift Aid Claims tab, and the Apex behind the Contact Gift Aid card and the Link Donations action.
 2. Register the package's NPSP trigger handler. An unlocked package cannot create records on install, so this is a manual step. First check **Setup → NPSP Settings → System Tools → Trigger Handlers** for a `GiftAidClaim_TDTM` row. If it is missing, do one of:
    - run [`scripts/apex/registerTriggerHandlers.apex`](scripts/apex/registerTriggerHandlers.apex) from Execute Anonymous (safe to re-run; it updates an existing row instead of duplicating it);
    - import [`scripts/data/npsp__Trigger_Handler__c.csv`](scripts/data/npsp__Trigger_Handler__c.csv) with Salesforce Inspector (insert);
