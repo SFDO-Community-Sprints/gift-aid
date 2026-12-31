@@ -6,7 +6,7 @@
             <lightning-menu-item value="cancel_gift_aid" label={cancelGiftAidLabel} disabled={isCancelGiftAidDisabled}></lightning-menu-item>
         </lightning-button-menu>
 
-        <div class="slds-card__body_inner">
+        <div class="slds-p-horizontal_small slds-p-bottom_small">
             <!-- Loading Spinner Fallback -->
             <template lwc:if={isLoading}>
                 <div class="slds-is-relative slds-p-around_large">
@@ -22,7 +22,7 @@
                     </div>
                 </template>
 
-                <lightning-tabset variant="scoped">
+                <lightning-tabset>
                     <!-- Details Tab -->
                     <lightning-tab label="Details" value="details">
                         <template lwc:if={hasFields}>
